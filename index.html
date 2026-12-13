@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="CHRONOVA — Precision stopwatch web instrument built with monotonic timing and split-lap telemetry.">
+  <title>CHRONOVA — Precision Time Instrument</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a href="#stopwatch-main" class="skip-link visually-hidden">Skip to stopwatch</a>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-tick"></span>
+        </div>
+        <div class="brand-text">
+          <h1 class="wordmark">CHRONOVA</h1>
+          <p class="descriptor">PRECISION TIME INSTRUMENT</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="clock-readout" aria-label="Local date and time">
+          <time id="local-date" class="clock-date">--- -- --- ----</time>
+          <span class="clock-divider" aria-hidden="true">/</span>
+          <time id="local-time" class="clock-time">--:--:--</time>
+        </div>
+        <button
+          type="button"
+          id="btn-info"
+          class="utility-btn"
+          command="show-modal"
+          commandfor="instrument-dialog"
+          aria-label="Keyboard shortcuts and instrument specifications"
+        >
+          <svg class="utility-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.75" stroke="currentColor" stroke-width="1.25"/>
+            <path d="M8 7.25V11.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
+            <circle cx="8" cy="4.75" r="0.85" fill="currentColor"/>
+          </svg>
+          <span>SPECS</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="stopwatch-main" class="app-main" tabindex="-1">
+      <section class="instrument-panel" aria-labelledby="display-heading" data-state="ready" id="instrument-panel">
+        <h2 id="display-heading" class="visually-hidden">Stopwatch Display</h2>
+
+        <div class="bezel-header">
+          <div class="status-badge" id="status-badge" data-state="ready">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">READY</span>
+          </div>
+
+          <div class="split-readout">
+            <span class="split-label">CURRENT SPLIT</span>
+            <span id="split-time" class="split-value">00:00:00.00</span>
+          </div>
+        </div>
+
+        <div class="timer-stage">
+          <div
+            id="timer-display"
+            class="timer-display"
+            role="timer"
+            aria-label="Elapsed stopwatch time"
+          >
+            <span class="digit-group" id="digits-hours">00</span><span class="digit-sep" aria-hidden="true">:</span><span class="digit-group" id="digits-minutes">00</span><span class="digit-sep" aria-hidden="true">:</span><span class="digit-group" id="digits-seconds">00</span><span class="digit-dot" aria-hidden="true">.</span><span class="digit-group digit-group--cs" id="digits-centiseconds">00</span>
+          </div>
+
+          <div class="scale-labels" aria-hidden="true">
+            <span>HRS</span>
+            <span>MIN</span>
+            <span>SEC</span>
+            <span>1/100</span>
+          </div>
+        </div>
+
+        <dl class="telemetry-strip">
+          <div class="telemetry-cell">
+            <dt>SESSION STATUS</dt>
+            <dd id="telemetry-status">READY</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt>TOTAL LAPS</dt>
+            <dd id="telemetry-laps">00</dd>
+          </div>
+          <div class="telemetry-cell">
+            <dt>FASTEST LAP</dt>
+            <dd id="telemetry-fastest">--:--:--.--</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="control-section" aria-label="Stopwatch controls">
+        <div class="control-panel">
+          <button type="button" id="btn-start" class="ctrl-btn ctrl-btn--primary" aria-label="Start stopwatch">
+            <span class="ctrl-label">START</span>
+            <kbd class="ctrl-key" aria-hidden="true">SPACE</kbd>
+          </button>
+
+          <button type="button" id="btn-pause" class="ctrl-btn ctrl-btn--secondary" aria-label="Pause stopwatch" disabled>
+            <span class="ctrl-label">PAUSE</span>
+            <kbd class="ctrl-key" aria-hidden="true">SPACE</kbd>
+          </button>
+
+          <button type="button" id="btn-resume" class="ctrl-btn ctrl-btn--primary" aria-label="Resume stopwatch" disabled>
+            <span class="ctrl-label">RESUME</span>
+            <kbd class="ctrl-key" aria-hidden="true">SPACE</kbd>
+          </button>
+
+          <button type="button" id="btn-lap" class="ctrl-btn ctrl-btn--lap" aria-label="Record lap time" disabled>
+            <span class="ctrl-label">LAP</span>
+            <kbd class="ctrl-key" aria-hidden="true">L</kbd>
+          </button>
+
+          <button type="button" id="btn-reset" class="ctrl-btn ctrl-btn--reset" aria-label="Reset stopwatch and lap history" disabled>
+            <span class="ctrl-label">RESET</span>
+            <kbd class="ctrl-key" aria-hidden="true">R</kbd>
+          </button>
+        </div>
+      </section>
+
+      <section class="lap-panel" aria-labelledby="lap-history-heading">
+        <div class="lap-header">
+          <div class="lap-title-group">
+            <h2 id="lap-history-heading" class="panel-heading">LAP HISTORY</h2>
+            <span id="lap-count-badge" class="lap-count-badge">0 RECORDED</span>
+          </div>
+
+          <button
+            type="button"
+            id="btn-clear-laps"
+            class="clear-btn"
+            command="show-modal"
+            commandfor="clear-laps-dialog"
+            aria-label="Clear all recorded laps"
+            disabled
+          >
+            CLEAR LAPS
+          </button>
+        </div>
+
+        <div id="lap-empty-state" class="lap-empty">
+          <p class="lap-empty-title">NO LAPS RECORDED</p>
+          <p class="lap-empty-desc">Start the timer and press <strong>LAP</strong> (or <kbd>L</kbd>) to record split intervals.</p>
+        </div>
+
+        <div
+          id="lap-table-wrapper"
+          class="table-wrapper"
+          tabindex="0"
+          role="region"
+          aria-labelledby="lap-history-heading"
+          hidden
+        >
+          <table class="lap-table">
+            <caption class="visually-hidden">Recorded stopwatch laps ordered from newest to oldest</caption>
+            <thead>
+              <tr>
+                <th scope="col">LAP</th>
+                <th scope="col">LAP TIME</th>
+                <th scope="col">TOTAL TIME</th>
+                <th scope="col">BENCHMARK</th>
+              </tr>
+            </thead>
+            <tbody id="lap-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>CHRONOVA // MONOTONIC TIMEBASE (PERFORMANCE.NOW)</span>
+      <span>KEYS: <kbd>SPACE</kbd> START/PAUSE · <kbd>L</kbd> LAP · <kbd>R</kbd> RESET · <kbd>?</kbd> SPECS</span>
+    </footer>
+  </div>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="clear-laps-dialog" class="instrument-dialog" aria-labelledby="clear-laps-title" closedby="any">
+    <h1 id="clear-laps-title" class="dialog-title">CLEAR LAP HISTORY?</h1>
+    <p class="dialog-body">
+      Remove all <strong id="dialog-lap-count">0</strong> recorded lap entries? The elapsed stopwatch timer will continue unaffected.
+    </p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="dialog-btn dialog-btn--cancel" autofocus>CANCEL</button>
+      <button type="submit" value="confirm" class="dialog-btn dialog-btn--confirm">CLEAR LAPS</button>
+    </form>
+  </dialog>
+
+  <dialog id="instrument-dialog" class="instrument-dialog" aria-labelledby="instrument-dialog-title" closedby="any">
+    <h1 id="instrument-dialog-title" class="dialog-title">INSTRUMENT SPECIFICATIONS</h1>
+    <div class="dialog-body">
+      <p class="dialog-intro">
+        CHRONOVA derives elapsed duration directly from the browser's high-resolution monotonic clock (<code>performance.now()</code>), preventing interval drift and frame-rate skew.
+      </p>
+      <dl class="specs-list">
+        <div class="specs-row">
+          <dt><kbd>SPACE</kbd></dt>
+          <dd>Start, pause, or resume stopwatch (when no control has focus)</dd>
+        </div>
+        <div class="specs-row">
+          <dt><kbd>L</kbd></dt>
+          <dd>Record split lap while running</dd>
+        </div>
+        <div class="specs-row">
+          <dt><kbd>R</kbd></dt>
+          <dd>Reset stopwatch and clear lap history</dd>
+        </div>
+        <div class="specs-row">
+          <dt><kbd>?</kbd></dt>
+          <dd>Open instrument specifications</dd>
+        </div>
+      </dl>
+    </div>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="close" class="dialog-btn dialog-btn--primary" autofocus>CLOSE</button>
+    </form>
+  </dialog>
+</body>
+</html>
