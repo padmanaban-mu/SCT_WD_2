@@ -6,6 +6,12 @@ Created as **Task 02** for the SkillCraft Technology Web Development Internship.
 
 ---
 
+## Live Demo
+
+[Visit CHRONOVA](https://sct-wd-2.padmanabanm002.workers.dev)
+
+---
+
 ## Features
 
 - **Drift-Free Precision Timing**: Computes elapsed duration directly from `performance.now()` rather than counting `setInterval` ticks, preserving accuracy across tab throttling and frame delays.
